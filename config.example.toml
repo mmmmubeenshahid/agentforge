@@ -1,0 +1,111 @@
+# AgentForge Configuration
+# Copy this file to config.toml and fill in your API keys.
+
+[server]
+host = "0.0.0.0"
+port = 8000
+debug = true
+cors_origins = ["http://localhost:5173", "http://localhost:3000"]
+
+[database]
+url = "sqlite+aiosqlite:///./agentforge.db"
+echo = false
+
+# --- LLM Providers ---
+
+[providers.openai]
+api_key = "sk-your-openai-key"
+default_model = "gpt-4o"
+max_tokens = 4096
+temperature = 0.7
+timeout = 60
+
+[providers.anthropic]
+api_key = "sk-ant-your-anthropic-key"
+default_model = "claude-sonnet-4-6"
+max_tokens = 4096
+temperature = 0.7
+timeout = 60
+
+[providers.mock]
+# No API key needed — returns deterministic responses for testing
+latency = 0.1
+
+# --- Agent Engine ---
+
+[engine]
+max_steps = 25
+retry_attempts = 3
+retry_backoff_base = 2.0
+retry_max_delay = 30.0
+default_temperature = 0.7
+step_timeout = 120
+enable_streaming = true
+
+# --- Memory ---
+
+[memory]
+backend = "sqlite"
+embedding_provider = "openai"
+embedding_model = "text-embedding-3-small"
+embedding_dimensions = 1536
+max_short_term = 50
+max_long_term_results = 10
+similarity_threshold = 0.7
+
+# --- Tool Defaults ---
+
+[tools.code_executor]
+timeout = 30
+max_output_length = 5000
+allowed_languages = ["python", "javascript", "bash"]
+
+[tools.web_search]
+provider = "mock"
+max_results = 5
+
+[tools.file_ops]
+sandbox_dir = "./workspace"
+max_file_size_mb = 10
+
+# --- Logging ---
+
+[logging]
+level = "INFO"
+format = "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"
+file = "agentforge.log"
+
+# --- Agent Definitions ---
+
+[agents.researcher]
+name = "Research Assistant"
+system_prompt = """You are a thorough research assistant. Your goal is to find accurate,
+well-sourced information on any topic. Always cite your sources and present findings
+in a structured format. If information is uncertain, say so explicitly."""
+provider = "anthropic"
+model = "claude-sonnet-4-6"
+tools = ["web_search", "calculator", "json_query"]
+max_steps = 15
+temperature = 0.5
+
+[agents.coder]
+name = "Code Assistant"
+system_prompt = """You are an expert software engineer. Write clean, well-tested code.
+Always explain your approach before coding. Handle edge cases and errors gracefully.
+When debugging, reason step-by-step about the root cause."""
+provider = "openai"
+model = "gpt-4o"
+tools = ["code_executor", "file_ops", "calculator"]
+max_steps = 20
+temperature = 0.3
+
+[agents.analyst]
+name = "Data Analyst"
+system_prompt = """You are a data analyst. Extract insights from data, compute statistics,
+and present findings clearly. Use calculations to verify claims. Always show your work
+and explain methodology."""
+provider = "anthropic"
+model = "claude-sonnet-4-6"
+tools = ["calculator", "code_executor", "json_query"]
+max_steps = 15
+temperature = 0.4
